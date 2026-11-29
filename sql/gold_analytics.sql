@@ -41,10 +41,18 @@ FROM daily
 ORDER BY full_date;
 
 -- 3. District ranking by crime volume and arrest rate.
-WITH district_stats AS (
-    SELECT l.district, count(*) AS crime_count,
-           count(*) FILTER (WHERE f.arrest) AS arrests
-    FROM gold.fact_crimes f
+WITH location_stats AS (
+    -- Aggregate the large fact table at its dimension key before joining the
+    -- comparatively small location dimension.
+    SELECT location_key, count(*) AS crime_count,
+           count(*) FILTER (WHERE arrest) AS arrests
+    FROM gold.fact_crimes
+    GROUP BY location_key
+),
+district_stats AS (
+    SELECT l.district, sum(s.crime_count)::bigint AS crime_count,
+           sum(s.arrests)::bigint AS arrests
+    FROM location_stats s
     JOIN gold.dim_location l USING (location_key)
     GROUP BY l.district
 )
