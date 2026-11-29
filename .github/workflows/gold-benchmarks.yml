@@ -4,24 +4,17 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - ".github/workflows/gold-benchmarks.yml"
       - "benchmark/README.md"
       - "benchmark/run_gold_benchmark.py"
       - "benchmark/queries/**"
       - "sql/gold_analytics.sql"
       - "migrations/**"
-  push:
-    branches: [perf/gold-benchmarks]
-    paths:
-      - ".github/workflows/gold-benchmarks.yml"
-      - "benchmark/README.md"
-      - "benchmark/run_gold_benchmark.py"
-      - "benchmark/queries/**"
-      - "sql/gold_analytics.sql"
-      - "migrations/**"
-
 permissions:
   contents: write
+
+concurrency:
+  group: gold-benchmark-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   benchmark:
