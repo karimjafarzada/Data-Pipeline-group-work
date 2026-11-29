@@ -1,0 +1,98 @@
+name: Gold performance benchmark
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/gold-benchmarks.yml"
+      - "benchmark/README.md"
+      - "benchmark/run_gold_benchmark.py"
+      - "benchmark/queries/**"
+      - "sql/gold_analytics.sql"
+      - "migrations/**"
+  push:
+    branches: [perf/gold-benchmarks]
+    paths:
+      - ".github/workflows/gold-benchmarks.yml"
+      - "benchmark/README.md"
+      - "benchmark/run_gold_benchmark.py"
+      - "benchmark/queries/**"
+      - "sql/gold_analytics.sql"
+      - "migrations/**"
+
+permissions:
+  contents: write
+
+jobs:
+  benchmark:
+    name: PostgreSQL Gold benchmark (1.23M rows)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: gold_bench
+          POSTGRES_USER: benchmark
+          POSTGRES_PASSWORD: benchmark
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U benchmark -d gold_bench"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: gold_bench
+      POSTGRES_USER: benchmark
+      POSTGRES_PASSWORD: benchmark
+      API_BASE_URL: https://data.cityofchicago.org
+      SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+      QUALITY_MAX_FAILURE_RATE: "1.0"
+      BENCHMARK_TARGET_ROWS: "1230000"
+      BENCHMARK_REPETITIONS: "3"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: perf/gold-benchmarks
+          fetch-depth: 0
+      - name: Fetch the pending pipeline stack
+        run: |
+          git fetch origin docs/run-and-recovery
+          git switch -c benchmark-work
+          git merge --no-edit -X ours origin/docs/run-and-recovery
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install the pipeline
+        run: python -m pip install -e .
+      - name: Load Bronze, Silver and Gold and benchmark analytics
+        run: python benchmark/run_gold_benchmark.py
+      - name: Save generated report to the performance branch
+        if: success()
+        run: |
+          mkdir -p /tmp/gold-benchmark-output/docs /tmp/gold-benchmark-output/benchmark/results
+          cp docs/performance-report.md /tmp/gold-benchmark-output/docs/
+          cp benchmark/results/gold_benchmark.json /tmp/gold-benchmark-output/benchmark/results/
+          git switch perf/gold-benchmarks
+          cp /tmp/gold-benchmark-output/docs/performance-report.md docs/performance-report.md
+          cp /tmp/gold-benchmark-output/benchmark/results/gold_benchmark.json benchmark/results/gold_benchmark.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/performance-report.md benchmark/results/gold_benchmark.json
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: record measured Gold benchmark results"
+            git push origin HEAD:perf/gold-benchmarks
+          fi
+      - name: Upload benchmark plans and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-performance-benchmark
+          path: |
+            docs/performance-report.md
+            benchmark/results/gold_benchmark.json
+          if-no-files-found: warn
