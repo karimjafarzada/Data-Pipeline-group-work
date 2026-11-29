@@ -1,0 +1,2097 @@
+{
+  "database": {
+    "name": "gold_bench",
+    "version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+  },
+  "load": {
+    "start_date": "2001-01-01",
+    "end_date": "2003-07-31",
+    "target_bronze_rows": 1230000,
+    "estimated_api_rows": 1245955,
+    "run_id": "f87f57bf-86f8-4f95-a91a-95e285a29281"
+  },
+  "row_counts": {
+    "bronze": 1245955,
+    "silver": 1245926,
+    "gold": 1245926,
+    "dim_location": 300,
+    "dim_crime_type": 351,
+    "dim_date": 942
+  },
+  "baseline_queries": [
+    {
+      "number": 1,
+      "label": "Monthly crime volume and month-over-month change",
+      "runs_ms": [
+        163.934,
+        162.861,
+        162.44
+      ],
+      "median_ms": 162.861,
+      "nodes": [
+        {
+          "node": "Subquery Scan",
+          "relation": null,
+          "actual_rows": 31,
+          "loops": 1,
+          "shared_hit_blocks": 1650,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "WindowAgg",
+          "relation": null,
+          "actual_rows": 31,
+          "loops": 1,
+          "shared_hit_blocks": 1650,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 31,
+          "loops": 1,
+          "shared_hit_blocks": 1650,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Gather Merge",
+          "relation": null,
+          "actual_rows": 92,
+          "loops": 1,
+          "shared_hit_blocks": 1650,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 31,
+          "loops": 3,
+          "shared_hit_blocks": 1650,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 31,
+          "loops": 3,
+          "shared_hit_blocks": 1620,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash Join",
+          "relation": null,
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 1620,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Index Only Scan",
+          "relation": "fact_crimes",
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 1528,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 3,
+          "shared_hit_blocks": 64,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "dim_date",
+          "actual_rows": 942,
+          "loops": 3,
+          "shared_hit_blocks": 64,
+          "shared_read_blocks": 0
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "label": "Rolling seven-calendar-day crime count",
+      "runs_ms": [
+        371.42,
+        371.044,
+        366.627
+      ],
+      "median_ms": 371.044,
+      "nodes": [
+        {
+          "node": "WindowAgg",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 1658,
+          "shared_read_blocks": 24836
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 1658,
+          "shared_read_blocks": 24836
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 1658,
+          "shared_read_blocks": 24836
+        },
+        {
+          "node": "Hash Join",
+          "relation": null,
+          "actual_rows": 1245926,
+          "loops": 1,
+          "shared_hit_blocks": 1658,
+          "shared_read_blocks": 24836
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "fact_crimes",
+          "actual_rows": 1245926,
+          "loops": 1,
+          "shared_hit_blocks": 1644,
+          "shared_read_blocks": 24836
+        },
+        {
+          "node": "Hash",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 14,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash Join",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 14,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Nested Loop",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 6,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Result",
+          "relation": null,
+          "actual_rows": 1,
+          "loops": 1,
+          "shared_hit_blocks": 6,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Limit",
+          "relation": null,
+          "actual_rows": 1,
+          "loops": 1,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Index Only Scan",
+          "relation": "dim_date",
+          "actual_rows": 1,
+          "loops": 1,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Limit",
+          "relation": null,
+          "actual_rows": 1,
+          "loops": 1,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Index Only Scan",
+          "relation": "dim_date",
+          "actual_rows": 1,
+          "loops": 1,
+          "shared_hit_blocks": 3,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Function Scan",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 0,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 8,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "dim_date",
+          "actual_rows": 942,
+          "loops": 1,
+          "shared_hit_blocks": 8,
+          "shared_read_blocks": 0
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "label": "District ranking by crime volume and arrest rate",
+      "runs_ms": [
+        177.385,
+        177.062,
+        177.762
+      ],
+      "median_ms": 177.385,
+      "nodes": [
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "WindowAgg",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Subquery Scan",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Gather Merge",
+          "relation": null,
+          "actual_rows": 68,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 3,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 3,
+          "shared_hit_blocks": 2009,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Hash Join",
+          "relation": null,
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 2009,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "fact_crimes",
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 1964,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Hash",
+          "relation": null,
+          "actual_rows": 300,
+          "loops": 3,
+          "shared_hit_blocks": 15,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "dim_location",
+          "actual_rows": 300,
+          "loops": 3,
+          "shared_hit_blocks": 15,
+          "shared_read_blocks": 0
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "label": "Top five crime types per month",
+      "runs_ms": [
+        223.656,
+        227.37,
+        241.751
+      ],
+      "median_ms": 227.37,
+      "nodes": [
+        {
+          "node": "Incremental Sort",
+          "relation": null,
+          "actual_rows": 155,
+          "loops": 1,
+          "shared_hit_blocks": 2546,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "WindowAgg",
+          "relation": null,
+          "actual_rows": 155,
+          "loops": 1,
+          "shared_hit_blocks": 2546,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Incremental Sort",
+          "relation": null,
+          "actual_rows": 874,
+          "loops": 1,
+          "shared_hit_blocks": 2546,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 874,
+          "loops": 1,
+          "shared_hit_blocks": 2546,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Gather Merge",
+          "relation": null,
+          "actual_rows": 2086,
+          "loops": 1,
+          "shared_hit_blocks": 2546,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 695,
+          "loops": 3,
+          "shared_hit_blocks": 2546,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 695,
+          "loops": 3,
+          "shared_hit_blocks": 2516,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash Join",
+          "relation": null,
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 2516,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash Join",
+          "relation": null,
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 2434,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Index Only Scan",
+          "relation": "fact_crimes",
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 2382,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash",
+          "relation": null,
+          "actual_rows": 942,
+          "loops": 3,
+          "shared_hit_blocks": 24,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "dim_date",
+          "actual_rows": 942,
+          "loops": 3,
+          "shared_hit_blocks": 24,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash",
+          "relation": null,
+          "actual_rows": 351,
+          "loops": 3,
+          "shared_hit_blocks": 52,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "dim_crime_type",
+          "actual_rows": 351,
+          "loops": 3,
+          "shared_hit_blocks": 52,
+          "shared_read_blocks": 0
+        }
+      ]
+    }
+  ],
+  "district_query": {
+    "original_sql": "WITH district_stats AS (\n    SELECT l.district, count(*) AS crime_count,\n           count(*) FILTER (WHERE f.arrest) AS arrests\n    FROM gold.fact_crimes f\n    JOIN gold.dim_location l USING (location_key)\n    GROUP BY l.district\n)\nSELECT district, crime_count, arrests,\n       round(100.0 * arrests / nullif(crime_count, 0), 2) AS arrest_pct,\n       dense_rank() OVER (ORDER BY crime_count DESC) AS volume_rank\nFROM district_stats\nORDER BY volume_rank, district;\n",
+    "optimized_sql": "WITH location_stats AS (\n    -- Aggregate the large fact table at its dimension key before joining the\n    -- comparatively small location dimension.\n    SELECT location_key, count(*) AS crime_count,\n           count(*) FILTER (WHERE arrest) AS arrests\n    FROM gold.fact_crimes\n    GROUP BY location_key\n),\ndistrict_stats AS (\n    SELECT l.district, sum(s.crime_count)::bigint AS crime_count,\n           sum(s.arrests)::bigint AS arrests\n    FROM location_stats s\n    JOIN gold.dim_location l USING (location_key)\n    GROUP BY l.district\n)\nSELECT district, crime_count, arrests,\n       round(100.0 * arrests / nullif(crime_count, 0), 2) AS arrest_pct,\n       dense_rank() OVER (ORDER BY crime_count DESC) AS volume_rank\nFROM district_stats\nORDER BY volume_rank, district;\n",
+    "before": {
+      "number": 3,
+      "label": "District ranking by crime volume and arrest rate",
+      "runs_ms": [
+        177.385,
+        177.062,
+        177.762
+      ],
+      "median_ms": 177.385,
+      "plan": {
+        "Plan": {
+          "Node Type": "Sort",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 37967.11,
+          "Total Cost": 37967.17,
+          "Plan Rows": 23,
+          "Plan Width": 60,
+          "Actual Startup Time": 174.197,
+          "Actual Total Time": 177.716,
+          "Actual Rows": 23,
+          "Actual Loops": 1,
+          "Output": [
+            "district_stats.district",
+            "district_stats.crime_count",
+            "district_stats.arrests",
+            "(round(((100.0 * (district_stats.arrests)::numeric) / (NULLIF(district_stats.crime_count, 0))::numeric), 2))",
+            "(dense_rank() OVER (?))"
+          ],
+          "Sort Key": [
+            "(dense_rank() OVER (?))",
+            "district_stats.district"
+          ],
+          "Sort Method": "quicksort",
+          "Sort Space Used": 26,
+          "Sort Space Type": "Memory",
+          "Shared Hit Blocks": 2025,
+          "Shared Read Blocks": 24516,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "WindowAgg",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 37965.86,
+              "Total Cost": 37966.59,
+              "Plan Rows": 23,
+              "Plan Width": 60,
+              "Actual Startup Time": 174.174,
+              "Actual Total Time": 177.708,
+              "Actual Rows": 23,
+              "Actual Loops": 1,
+              "Output": [
+                "district_stats.district",
+                "district_stats.crime_count",
+                "district_stats.arrests",
+                "round(((100.0 * (district_stats.arrests)::numeric) / (NULLIF(district_stats.crime_count, 0))::numeric), 2)",
+                "dense_rank() OVER (?)"
+              ],
+              "Shared Hit Blocks": 2025,
+              "Shared Read Blocks": 24516,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Sort",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 37965.84,
+                  "Total Cost": 37965.9,
+                  "Plan Rows": 23,
+                  "Plan Width": 20,
+                  "Actual Startup Time": 174.161,
+                  "Actual Total Time": 177.679,
+                  "Actual Rows": 23,
+                  "Actual Loops": 1,
+                  "Output": [
+                    "district_stats.crime_count",
+                    "district_stats.district",
+                    "district_stats.arrests"
+                  ],
+                  "Sort Key": [
+                    "district_stats.crime_count DESC"
+                  ],
+                  "Sort Method": "quicksort",
+                  "Sort Space Used": 25,
+                  "Sort Space Type": "Memory",
+                  "Shared Hit Blocks": 2025,
+                  "Shared Read Blocks": 24516,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Subquery Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Alias": "district_stats",
+                      "Startup Cost": 37959.38,
+                      "Total Cost": 37965.32,
+                      "Plan Rows": 23,
+                      "Plan Width": 20,
+                      "Actual Startup Time": 174.114,
+                      "Actual Total Time": 177.671,
+                      "Actual Rows": 23,
+                      "Actual Loops": 1,
+                      "Output": [
+                        "district_stats.crime_count",
+                        "district_stats.district",
+                        "district_stats.arrests"
+                      ],
+                      "Shared Hit Blocks": 2025,
+                      "Shared Read Blocks": 24516,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Aggregate",
+                          "Strategy": "Sorted",
+                          "Partial Mode": "Finalize",
+                          "Parent Relationship": "Subquery",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 37959.38,
+                          "Total Cost": 37965.32,
+                          "Plan Rows": 23,
+                          "Plan Width": 20,
+                          "Actual Startup Time": 174.113,
+                          "Actual Total Time": 177.667,
+                          "Actual Rows": 23,
+                          "Actual Loops": 1,
+                          "Output": [
+                            "l.district",
+                            "count(*)",
+                            "count(*) FILTER (WHERE f.arrest)"
+                          ],
+                          "Group Key": [
+                            "l.district"
+                          ],
+                          "Shared Hit Blocks": 2025,
+                          "Shared Read Blocks": 24516,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Plans": [
+                            {
+                              "Node Type": "Gather Merge",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Startup Cost": 37959.38,
+                              "Total Cost": 37964.75,
+                              "Plan Rows": 46,
+                              "Plan Width": 20,
+                              "Actual Startup Time": 174.105,
+                              "Actual Total Time": 177.65,
+                              "Actual Rows": 68,
+                              "Actual Loops": 1,
+                              "Output": [
+                                "l.district",
+                                "(PARTIAL count(*))",
+                                "(PARTIAL count(*) FILTER (WHERE f.arrest))"
+                              ],
+                              "Workers Planned": 2,
+                              "Workers Launched": 2,
+                              "Shared Hit Blocks": 2025,
+                              "Shared Read Blocks": 24516,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Plans": [
+                                {
+                                  "Node Type": "Sort",
+                                  "Parent Relationship": "Outer",
+                                  "Parallel Aware": false,
+                                  "Async Capable": false,
+                                  "Startup Cost": 36959.36,
+                                  "Total Cost": 36959.41,
+                                  "Plan Rows": 23,
+                                  "Plan Width": 20,
+                                  "Actual Startup Time": 164.339,
+                                  "Actual Total Time": 164.342,
+                                  "Actual Rows": 23,
+                                  "Actual Loops": 3,
+                                  "Output": [
+                                    "l.district",
+                                    "(PARTIAL count(*))",
+                                    "(PARTIAL count(*) FILTER (WHERE f.arrest))"
+                                  ],
+                                  "Sort Key": [
+                                    "l.district"
+                                  ],
+                                  "Sort Method": "quicksort",
+                                  "Sort Space Used": 25,
+                                  "Sort Space Type": "Memory",
+                                  "Shared Hit Blocks": 2025,
+                                  "Shared Read Blocks": 24516,
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Workers": [
+                                    {
+                                      "Worker Number": 0,
+                                      "Actual Startup Time": 158.475,
+                                      "Actual Total Time": 158.478,
+                                      "Actual Rows": 23,
+                                      "Actual Loops": 1,
+                                      "Sort Method": "quicksort",
+                                      "Sort Space Used": 25,
+                                      "Sort Space Type": "Memory",
+                                      "Shared Hit Blocks": 587,
+                                      "Shared Read Blocks": 6720,
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0
+                                    },
+                                    {
+                                      "Worker Number": 1,
+                                      "Actual Startup Time": 160.649,
+                                      "Actual Total Time": 160.653,
+                                      "Actual Rows": 22,
+                                      "Actual Loops": 1,
+                                      "Sort Method": "quicksort",
+                                      "Sort Space Used": 25,
+                                      "Sort Space Type": "Memory",
+                                      "Shared Hit Blocks": 825,
+                                      "Shared Read Blocks": 10356,
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0
+                                    }
+                                  ],
+                                  "Plans": [
+                                    {
+                                      "Node Type": "Aggregate",
+                                      "Strategy": "Hashed",
+                                      "Partial Mode": "Partial",
+                                      "Parent Relationship": "Outer",
+                                      "Parallel Aware": false,
+                                      "Async Capable": false,
+                                      "Startup Cost": 36958.61,
+                                      "Total Cost": 36958.84,
+                                      "Plan Rows": 23,
+                                      "Plan Width": 20,
+                                      "Actual Startup Time": 164.303,
+                                      "Actual Total Time": 164.308,
+                                      "Actual Rows": 23,
+                                      "Actual Loops": 3,
+                                      "Output": [
+                                        "l.district",
+                                        "PARTIAL count(*)",
+                                        "PARTIAL count(*) FILTER (WHERE f.arrest)"
+                                      ],
+                                      "Group Key": [
+                                        "l.district"
+                                      ],
+                                      "Planned Partitions": 0,
+                                      "HashAgg Batches": 1,
+                                      "Peak Memory Usage": 24,
+                                      "Disk Usage": 0,
+                                      "Shared Hit Blocks": 2009,
+                                      "Shared Read Blocks": 24516,
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0,
+                                      "Workers": [
+                                        {
+                                          "Worker Number": 0,
+                                          "Actual Startup Time": 158.43,
+                                          "Actual Total Time": 158.435,
+                                          "Actual Rows": 23,
+                                          "Actual Loops": 1,
+                                          "HashAgg Batches": 1,
+                                          "Peak Memory Usage": 24,
+                                          "Disk Usage": 0,
+                                          "Shared Hit Blocks": 579,
+                                          "Shared Read Blocks": 6720,
+                                          "Shared Dirtied Blocks": 0,
+                                          "Shared Written Blocks": 0,
+                                          "Local Hit Blocks": 0,
+                                          "Local Read Blocks": 0,
+                                          "Local Dirtied Blocks": 0,
+                                          "Local Written Blocks": 0,
+                                          "Temp Read Blocks": 0,
+                                          "Temp Written Blocks": 0
+                                        },
+                                        {
+                                          "Worker Number": 1,
+                                          "Actual Startup Time": 160.609,
+                                          "Actual Total Time": 160.614,
+                                          "Actual Rows": 22,
+                                          "Actual Loops": 1,
+                                          "HashAgg Batches": 1,
+                                          "Peak Memory Usage": 24,
+                                          "Disk Usage": 0,
+                                          "Shared Hit Blocks": 817,
+                                          "Shared Read Blocks": 10356,
+                                          "Shared Dirtied Blocks": 0,
+                                          "Shared Written Blocks": 0,
+                                          "Local Hit Blocks": 0,
+                                          "Local Read Blocks": 0,
+                                          "Local Dirtied Blocks": 0,
+                                          "Local Written Blocks": 0,
+                                          "Temp Read Blocks": 0,
+                                          "Temp Written Blocks": 0
+                                        }
+                                      ],
+                                      "Plans": [
+                                        {
+                                          "Node Type": "Hash Join",
+                                          "Parent Relationship": "Outer",
+                                          "Parallel Aware": false,
+                                          "Async Capable": false,
+                                          "Join Type": "Inner",
+                                          "Startup Cost": 11.75,
+                                          "Total Cost": 33065.09,
+                                          "Plan Rows": 519136,
+                                          "Plan Width": 5,
+                                          "Actual Startup Time": 0.121,
+                                          "Actual Total Time": 105.291,
+                                          "Actual Rows": 415309,
+                                          "Actual Loops": 3,
+                                          "Output": [
+                                            "l.district",
+                                            "f.arrest"
+                                          ],
+                                          "Inner Unique": true,
+                                          "Hash Cond": "(f.location_key = l.location_key)",
+                                          "Shared Hit Blocks": 2009,
+                                          "Shared Read Blocks": 24516,
+                                          "Shared Dirtied Blocks": 0,
+                                          "Shared Written Blocks": 0,
+                                          "Local Hit Blocks": 0,
+                                          "Local Read Blocks": 0,
+                                          "Local Dirtied Blocks": 0,
+                                          "Local Written Blocks": 0,
+                                          "Temp Read Blocks": 0,
+                                          "Temp Written Blocks": 0,
+                                          "Workers": [
+                                            {
+                                              "Worker Number": 0,
+                                              "Actual Startup Time": 0.159,
+                                              "Actual Total Time": 101.644,
+                                              "Actual Rows": 342478,
+                                              "Actual Loops": 1,
+                                              "Shared Hit Blocks": 579,
+                                              "Shared Read Blocks": 6720,
+                                              "Shared Dirtied Blocks": 0,
+                                              "Shared Written Blocks": 0,
+                                              "Local Hit Blocks": 0,
+                                              "Local Read Blocks": 0,
+                                              "Local Dirtied Blocks": 0,
+                                              "Local Written Blocks": 0,
+                                              "Temp Read Blocks": 0,
+                                              "Temp Written Blocks": 0
+                                            },
+                                            {
+                                              "Worker Number": 1,
+                                              "Actual Startup Time": 0.138,
+                                              "Actual Total Time": 104.045,
+                                              "Actual Rows": 524743,
+                                              "Actual Loops": 1,
+                                              "Shared Hit Blocks": 817,
+                                              "Shared Read Blocks": 10356,
+                                              "Shared Dirtied Blocks": 0,
+                                              "Shared Written Blocks": 0,
+                                              "Local Hit Blocks": 0,
+                                              "Local Read Blocks": 0,
+                                              "Local Dirtied Blocks": 0,
+                                              "Local Written Blocks": 0,
+                                              "Temp Read Blocks": 0,
+                                              "Temp Written Blocks": 0
+                                            }
+                                          ],
+                                          "Plans": [
+                                            {
+                                              "Node Type": "Seq Scan",
+                                              "Parent Relationship": "Outer",
+                                              "Parallel Aware": true,
+                                              "Async Capable": false,
+                                              "Relation Name": "fact_crimes",
+                                              "Schema": "gold",
+                                              "Alias": "f",
+                                              "Startup Cost": 0.0,
+                                              "Total Cost": 31671.36,
+                                              "Plan Rows": 519136,
+                                              "Plan Width": 9,
+                                              "Actual Startup Time": 0.017,
+                                              "Actual Total Time": 36.661,
+                                              "Actual Rows": 415309,
+                                              "Actual Loops": 3,
+                                              "Output": [
+                                                "f.crime_id",
+                                                "f.date_key",
+                                                "f.crime_type_key",
+                                                "f.location_key",
+                                                "f.occurred_at",
+                                                "f.case_number",
+                                                "f.arrest",
+                                                "f.domestic",
+                                                "f.x_coordinate",
+                                                "f.y_coordinate",
+                                                "f.latitude",
+                                                "f.longitude",
+                                                "f.source_updated_at",
+                                                "f.bronze_id",
+                                                "f.silver_run_id",
+                                                "f.run_id",
+                                                "f.loaded_at"
+                                              ],
+                                              "Shared Hit Blocks": 1964,
+                                              "Shared Read Blocks": 24516,
+                                              "Shared Dirtied Blocks": 0,
+                                              "Shared Written Blocks": 0,
+                                              "Local Hit Blocks": 0,
+                                              "Local Read Blocks": 0,
+                                              "Local Dirtied Blocks": 0,
+                                              "Local Written Blocks": 0,
+                                              "Temp Read Blocks": 0,
+                                              "Temp Written Blocks": 0,
+                                              "Workers": [
+                                                {
+                                                  "Worker Number": 0,
+                                                  "Actual Startup Time": 0.023,
+                                                  "Actual Total Time": 34.119,
+                                                  "Actual Rows": 342478,
+                                                  "Actual Loops": 1,
+                                                  "Shared Hit Blocks": 559,
+                                                  "Shared Read Blocks": 6720,
+                                                  "Shared Dirtied Blocks": 0,
+                                                  "Shared Written Blocks": 0,
+                                                  "Local Hit Blocks": 0,
+                                                  "Local Read Blocks": 0,
+                                                  "Local Dirtied Blocks": 0,
+                                                  "Local Written Blocks": 0,
+                                                  "Temp Read Blocks": 0,
+                                                  "Temp Written Blocks": 0
+                                                },
+                                                {
+                                                  "Worker Number": 1,
+                                                  "Actual Startup Time": 0.018,
+                                                  "Actual Total Time": 38.547,
+                                                  "Actual Rows": 524743,
+                                                  "Actual Loops": 1,
+                                                  "Shared Hit Blocks": 797,
+                                                  "Shared Read Blocks": 10356,
+                                                  "Shared Dirtied Blocks": 0,
+                                                  "Shared Written Blocks": 0,
+                                                  "Local Hit Blocks": 0,
+                                                  "Local Read Blocks": 0,
+                                                  "Local Dirtied Blocks": 0,
+                                                  "Local Written Blocks": 0,
+                                                  "Temp Read Blocks": 0,
+                                                  "Temp Written Blocks": 0
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "Node Type": "Hash",
+                                              "Parent Relationship": "Inner",
+                                              "Parallel Aware": false,
+                                              "Async Capable": false,
+                                              "Startup Cost": 8.0,
+                                              "Total Cost": 8.0,
+                                              "Plan Rows": 300,
+                                              "Plan Width": 12,
+                                              "Actual Startup Time": 0.079,
+                                              "Actual Total Time": 0.08,
+                                              "Actual Rows": 300,
+                                              "Actual Loops": 3,
+                                              "Output": [
+                                                "l.district",
+                                                "l.location_key"
+                                              ],
+                                              "Hash Buckets": 1024,
+                                              "Original Hash Buckets": 1024,
+                                              "Hash Batches": 1,
+                                              "Original Hash Batches": 1,
+                                              "Peak Memory Usage": 23,
+                                              "Shared Hit Blocks": 15,
+                                              "Shared Read Blocks": 0,
+                                              "Shared Dirtied Blocks": 0,
+                                              "Shared Written Blocks": 0,
+                                              "Local Hit Blocks": 0,
+                                              "Local Read Blocks": 0,
+                                              "Local Dirtied Blocks": 0,
+                                              "Local Written Blocks": 0,
+                                              "Temp Read Blocks": 0,
+                                              "Temp Written Blocks": 0,
+                                              "Workers": [
+                                                {
+                                                  "Worker Number": 0,
+                                                  "Actual Startup Time": 0.104,
+                                                  "Actual Total Time": 0.105,
+                                                  "Actual Rows": 300,
+                                                  "Actual Loops": 1,
+                                                  "Shared Hit Blocks": 5,
+                                                  "Shared Read Blocks": 0,
+                                                  "Shared Dirtied Blocks": 0,
+                                                  "Shared Written Blocks": 0,
+                                                  "Local Hit Blocks": 0,
+                                                  "Local Read Blocks": 0,
+                                                  "Local Dirtied Blocks": 0,
+                                                  "Local Written Blocks": 0,
+                                                  "Temp Read Blocks": 0,
+                                                  "Temp Written Blocks": 0
+                                                },
+                                                {
+                                                  "Worker Number": 1,
+                                                  "Actual Startup Time": 0.079,
+                                                  "Actual Total Time": 0.08,
+                                                  "Actual Rows": 300,
+                                                  "Actual Loops": 1,
+                                                  "Shared Hit Blocks": 5,
+                                                  "Shared Read Blocks": 0,
+                                                  "Shared Dirtied Blocks": 0,
+                                                  "Shared Written Blocks": 0,
+                                                  "Local Hit Blocks": 0,
+                                                  "Local Read Blocks": 0,
+                                                  "Local Dirtied Blocks": 0,
+                                                  "Local Written Blocks": 0,
+                                                  "Temp Read Blocks": 0,
+                                                  "Temp Written Blocks": 0
+                                                }
+                                              ],
+                                              "Plans": [
+                                                {
+                                                  "Node Type": "Seq Scan",
+                                                  "Parent Relationship": "Outer",
+                                                  "Parallel Aware": false,
+                                                  "Async Capable": false,
+                                                  "Relation Name": "dim_location",
+                                                  "Schema": "gold",
+                                                  "Alias": "l",
+                                                  "Startup Cost": 0.0,
+                                                  "Total Cost": 8.0,
+                                                  "Plan Rows": 300,
+                                                  "Plan Width": 12,
+                                                  "Actual Startup Time": 0.011,
+                                                  "Actual Total Time": 0.046,
+                                                  "Actual Rows": 300,
+                                                  "Actual Loops": 3,
+                                                  "Output": [
+                                                    "l.district",
+                                                    "l.location_key"
+                                                  ],
+                                                  "Shared Hit Blocks": 15,
+                                                  "Shared Read Blocks": 0,
+                                                  "Shared Dirtied Blocks": 0,
+                                                  "Shared Written Blocks": 0,
+                                                  "Local Hit Blocks": 0,
+                                                  "Local Read Blocks": 0,
+                                                  "Local Dirtied Blocks": 0,
+                                                  "Local Written Blocks": 0,
+                                                  "Temp Read Blocks": 0,
+                                                  "Temp Written Blocks": 0,
+                                                  "Workers": [
+                                                    {
+                                                      "Worker Number": 0,
+                                                      "Actual Startup Time": 0.014,
+                                                      "Actual Total Time": 0.059,
+                                                      "Actual Rows": 300,
+                                                      "Actual Loops": 1,
+                                                      "Shared Hit Blocks": 5,
+                                                      "Shared Read Blocks": 0,
+                                                      "Shared Dirtied Blocks": 0,
+                                                      "Shared Written Blocks": 0,
+                                                      "Local Hit Blocks": 0,
+                                                      "Local Read Blocks": 0,
+                                                      "Local Dirtied Blocks": 0,
+                                                      "Local Written Blocks": 0,
+                                                      "Temp Read Blocks": 0,
+                                                      "Temp Written Blocks": 0
+                                                    },
+                                                    {
+                                                      "Worker Number": 1,
+                                                      "Actual Startup Time": 0.016,
+                                                      "Actual Total Time": 0.051,
+                                                      "Actual Rows": 300,
+                                                      "Actual Loops": 1,
+                                                      "Shared Hit Blocks": 5,
+                                                      "Shared Read Blocks": 0,
+                                                      "Shared Dirtied Blocks": 0,
+                                                      "Shared Written Blocks": 0,
+                                                      "Local Hit Blocks": 0,
+                                                      "Local Read Blocks": 0,
+                                                      "Local Dirtied Blocks": 0,
+                                                      "Local Written Blocks": 0,
+                                                      "Temp Read Blocks": 0,
+                                                      "Temp Written Blocks": 0
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 12,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.232,
+        "Triggers": [],
+        "Execution Time": 177.762
+      },
+      "nodes": [
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "WindowAgg",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Subquery Scan",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Gather Merge",
+          "relation": null,
+          "actual_rows": 68,
+          "loops": 1,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 3,
+          "shared_hit_blocks": 2025,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 3,
+          "shared_hit_blocks": 2009,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Hash Join",
+          "relation": null,
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 2009,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "fact_crimes",
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 1964,
+          "shared_read_blocks": 24516
+        },
+        {
+          "node": "Hash",
+          "relation": null,
+          "actual_rows": 300,
+          "loops": 3,
+          "shared_hit_blocks": 15,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "dim_location",
+          "actual_rows": 300,
+          "loops": 3,
+          "shared_hit_blocks": 15,
+          "shared_read_blocks": 0
+        }
+      ]
+    },
+    "after": {
+      "runs_ms": [
+        109.702,
+        109.397,
+        107.875
+      ],
+      "median_ms": 109.397,
+      "plan": {
+        "Plan": {
+          "Node Type": "Sort",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 36683.74,
+          "Total Cost": 36683.8,
+          "Plan Rows": 23,
+          "Plan Width": 60,
+          "Actual Startup Time": 105.114,
+          "Actual Total Time": 107.812,
+          "Actual Rows": 23,
+          "Actual Loops": 1,
+          "Output": [
+            "district_stats.district",
+            "district_stats.crime_count",
+            "district_stats.arrests",
+            "(round(((100.0 * (district_stats.arrests)::numeric) / (NULLIF(district_stats.crime_count, 0))::numeric), 2))",
+            "(dense_rank() OVER (?))"
+          ],
+          "Sort Key": [
+            "(dense_rank() OVER (?))",
+            "district_stats.district"
+          ],
+          "Sort Method": "quicksort",
+          "Sort Space Used": 26,
+          "Sort Space Type": "Memory",
+          "Shared Hit Blocks": 2369,
+          "Shared Read Blocks": 24132,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "WindowAgg",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 36682.49,
+              "Total Cost": 36683.22,
+              "Plan Rows": 23,
+              "Plan Width": 60,
+              "Actual Startup Time": 105.087,
+              "Actual Total Time": 107.803,
+              "Actual Rows": 23,
+              "Actual Loops": 1,
+              "Output": [
+                "district_stats.district",
+                "district_stats.crime_count",
+                "district_stats.arrests",
+                "round(((100.0 * (district_stats.arrests)::numeric) / (NULLIF(district_stats.crime_count, 0))::numeric), 2)",
+                "dense_rank() OVER (?)"
+              ],
+              "Shared Hit Blocks": 2369,
+              "Shared Read Blocks": 24132,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Sort",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 36682.47,
+                  "Total Cost": 36682.53,
+                  "Plan Rows": 23,
+                  "Plan Width": 20,
+                  "Actual Startup Time": 105.076,
+                  "Actual Total Time": 107.774,
+                  "Actual Rows": 23,
+                  "Actual Loops": 1,
+                  "Output": [
+                    "district_stats.crime_count",
+                    "district_stats.district",
+                    "district_stats.arrests"
+                  ],
+                  "Sort Key": [
+                    "district_stats.crime_count DESC"
+                  ],
+                  "Sort Method": "quicksort",
+                  "Sort Space Used": 25,
+                  "Sort Space Type": "Memory",
+                  "Shared Hit Blocks": 2369,
+                  "Shared Read Blocks": 24132,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Subquery Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Alias": "district_stats",
+                      "Startup Cost": 36678.67,
+                      "Total Cost": 36681.95,
+                      "Plan Rows": 23,
+                      "Plan Width": 20,
+                      "Actual Startup Time": 105.011,
+                      "Actual Total Time": 107.766,
+                      "Actual Rows": 23,
+                      "Actual Loops": 1,
+                      "Output": [
+                        "district_stats.crime_count",
+                        "district_stats.district",
+                        "district_stats.arrests"
+                      ],
+                      "Shared Hit Blocks": 2369,
+                      "Shared Read Blocks": 24132,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Aggregate",
+                          "Strategy": "Sorted",
+                          "Partial Mode": "Simple",
+                          "Parent Relationship": "Subquery",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 36678.67,
+                          "Total Cost": 36681.95,
+                          "Plan Rows": 23,
+                          "Plan Width": 20,
+                          "Actual Startup Time": 105.01,
+                          "Actual Total Time": 107.761,
+                          "Actual Rows": 23,
+                          "Actual Loops": 1,
+                          "Output": [
+                            "l.district",
+                            "(sum(s.crime_count))::bigint",
+                            "(sum(s.arrests))::bigint"
+                          ],
+                          "Group Key": [
+                            "l.district"
+                          ],
+                          "Shared Hit Blocks": 2369,
+                          "Shared Read Blocks": 24132,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Plans": [
+                            {
+                              "Node Type": "Sort",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Startup Cost": 36678.67,
+                              "Total Cost": 36679.38,
+                              "Plan Rows": 282,
+                              "Plan Width": 20,
+                              "Actual Startup Time": 104.997,
+                              "Actual Total Time": 107.706,
+                              "Actual Rows": 300,
+                              "Actual Loops": 1,
+                              "Output": [
+                                "l.district",
+                                "s.crime_count",
+                                "s.arrests"
+                              ],
+                              "Sort Key": [
+                                "l.district"
+                              ],
+                              "Sort Method": "quicksort",
+                              "Sort Space Used": 36,
+                              "Sort Space Type": "Memory",
+                              "Shared Hit Blocks": 2369,
+                              "Shared Read Blocks": 24132,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Plans": [
+                                {
+                                  "Node Type": "Hash Join",
+                                  "Parent Relationship": "Outer",
+                                  "Parallel Aware": false,
+                                  "Async Capable": false,
+                                  "Join Type": "Inner",
+                                  "Startup Cost": 36658.4,
+                                  "Total Cost": 36667.2,
+                                  "Plan Rows": 282,
+                                  "Plan Width": 20,
+                                  "Actual Startup Time": 104.834,
+                                  "Actual Total Time": 107.607,
+                                  "Actual Rows": 300,
+                                  "Actual Loops": 1,
+                                  "Output": [
+                                    "l.district",
+                                    "s.crime_count",
+                                    "s.arrests"
+                                  ],
+                                  "Inner Unique": true,
+                                  "Hash Cond": "(l.location_key = s.location_key)",
+                                  "Shared Hit Blocks": 2369,
+                                  "Shared Read Blocks": 24132,
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Plans": [
+                                    {
+                                      "Node Type": "Seq Scan",
+                                      "Parent Relationship": "Outer",
+                                      "Parallel Aware": false,
+                                      "Async Capable": false,
+                                      "Relation Name": "dim_location",
+                                      "Schema": "gold",
+                                      "Alias": "l",
+                                      "Startup Cost": 0.0,
+                                      "Total Cost": 8.0,
+                                      "Plan Rows": 300,
+                                      "Plan Width": 12,
+                                      "Actual Startup Time": 0.007,
+                                      "Actual Total Time": 0.034,
+                                      "Actual Rows": 300,
+                                      "Actual Loops": 1,
+                                      "Output": [
+                                        "l.location_key",
+                                        "l.location_nk",
+                                        "l.beat",
+                                        "l.district",
+                                        "l.ward",
+                                        "l.community_area",
+                                        "l.attribute_hash",
+                                        "l.valid_from",
+                                        "l.valid_to",
+                                        "l.is_current"
+                                      ],
+                                      "Shared Hit Blocks": 5,
+                                      "Shared Read Blocks": 0,
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0
+                                    },
+                                    {
+                                      "Node Type": "Hash",
+                                      "Parent Relationship": "Inner",
+                                      "Parallel Aware": false,
+                                      "Async Capable": false,
+                                      "Startup Cost": 36654.87,
+                                      "Total Cost": 36654.87,
+                                      "Plan Rows": 282,
+                                      "Plan Width": 24,
+                                      "Actual Startup Time": 104.821,
+                                      "Actual Total Time": 107.513,
+                                      "Actual Rows": 300,
+                                      "Actual Loops": 1,
+                                      "Output": [
+                                        "s.crime_count",
+                                        "s.arrests",
+                                        "s.location_key"
+                                      ],
+                                      "Hash Buckets": 1024,
+                                      "Original Hash Buckets": 1024,
+                                      "Hash Batches": 1,
+                                      "Original Hash Batches": 1,
+                                      "Peak Memory Usage": 25,
+                                      "Shared Hit Blocks": 2364,
+                                      "Shared Read Blocks": 24132,
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0,
+                                      "Plans": [
+                                        {
+                                          "Node Type": "Subquery Scan",
+                                          "Parent Relationship": "Outer",
+                                          "Parallel Aware": false,
+                                          "Async Capable": false,
+                                          "Alias": "s",
+                                          "Startup Cost": 36579.2,
+                                          "Total Cost": 36654.87,
+                                          "Plan Rows": 282,
+                                          "Plan Width": 24,
+                                          "Actual Startup Time": 104.514,
+                                          "Actual Total Time": 107.469,
+                                          "Actual Rows": 300,
+                                          "Actual Loops": 1,
+                                          "Output": [
+                                            "s.crime_count",
+                                            "s.arrests",
+                                            "s.location_key"
+                                          ],
+                                          "Shared Hit Blocks": 2364,
+                                          "Shared Read Blocks": 24132,
+                                          "Shared Dirtied Blocks": 0,
+                                          "Shared Written Blocks": 0,
+                                          "Local Hit Blocks": 0,
+                                          "Local Read Blocks": 0,
+                                          "Local Dirtied Blocks": 0,
+                                          "Local Written Blocks": 0,
+                                          "Temp Read Blocks": 0,
+                                          "Temp Written Blocks": 0,
+                                          "Plans": [
+                                            {
+                                              "Node Type": "Aggregate",
+                                              "Strategy": "Sorted",
+                                              "Partial Mode": "Finalize",
+                                              "Parent Relationship": "Subquery",
+                                              "Parallel Aware": false,
+                                              "Async Capable": false,
+                                              "Startup Cost": 36579.2,
+                                              "Total Cost": 36652.05,
+                                              "Plan Rows": 282,
+                                              "Plan Width": 24,
+                                              "Actual Startup Time": 104.514,
+                                              "Actual Total Time": 107.443,
+                                              "Actual Rows": 300,
+                                              "Actual Loops": 1,
+                                              "Output": [
+                                                "fact_crimes.location_key",
+                                                "count(*)",
+                                                "count(*) FILTER (WHERE fact_crimes.arrest)"
+                                              ],
+                                              "Group Key": [
+                                                "fact_crimes.location_key"
+                                              ],
+                                              "Shared Hit Blocks": 2364,
+                                              "Shared Read Blocks": 24132,
+                                              "Shared Dirtied Blocks": 0,
+                                              "Shared Written Blocks": 0,
+                                              "Local Hit Blocks": 0,
+                                              "Local Read Blocks": 0,
+                                              "Local Dirtied Blocks": 0,
+                                              "Local Written Blocks": 0,
+                                              "Temp Read Blocks": 0,
+                                              "Temp Written Blocks": 0,
+                                              "Plans": [
+                                                {
+                                                  "Node Type": "Gather Merge",
+                                                  "Parent Relationship": "Outer",
+                                                  "Parallel Aware": false,
+                                                  "Async Capable": false,
+                                                  "Startup Cost": 36579.2,
+                                                  "Total Cost": 36645.0,
+                                                  "Plan Rows": 564,
+                                                  "Plan Width": 24,
+                                                  "Actual Startup Time": 104.507,
+                                                  "Actual Total Time": 107.328,
+                                                  "Actual Rows": 882,
+                                                  "Actual Loops": 1,
+                                                  "Output": [
+                                                    "fact_crimes.location_key",
+                                                    "(PARTIAL count(*))",
+                                                    "(PARTIAL count(*) FILTER (WHERE fact_crimes.arrest))"
+                                                  ],
+                                                  "Workers Planned": 2,
+                                                  "Workers Launched": 2,
+                                                  "Shared Hit Blocks": 2364,
+                                                  "Shared Read Blocks": 24132,
+                                                  "Shared Dirtied Blocks": 0,
+                                                  "Shared Written Blocks": 0,
+                                                  "Local Hit Blocks": 0,
+                                                  "Local Read Blocks": 0,
+                                                  "Local Dirtied Blocks": 0,
+                                                  "Local Written Blocks": 0,
+                                                  "Temp Read Blocks": 0,
+                                                  "Temp Written Blocks": 0,
+                                                  "Plans": [
+                                                    {
+                                                      "Node Type": "Sort",
+                                                      "Parent Relationship": "Outer",
+                                                      "Parallel Aware": false,
+                                                      "Async Capable": false,
+                                                      "Startup Cost": 35579.18,
+                                                      "Total Cost": 35579.88,
+                                                      "Plan Rows": 282,
+                                                      "Plan Width": 24,
+                                                      "Actual Startup Time": 94.363,
+                                                      "Actual Total Time": 94.377,
+                                                      "Actual Rows": 294,
+                                                      "Actual Loops": 3,
+                                                      "Output": [
+                                                        "fact_crimes.location_key",
+                                                        "(PARTIAL count(*))",
+                                                        "(PARTIAL count(*) FILTER (WHERE fact_crimes.arrest))"
+                                                      ],
+                                                      "Sort Key": [
+                                                        "fact_crimes.location_key"
+                                                      ],
+                                                      "Sort Method": "quicksort",
+                                                      "Sort Space Used": 36,
+                                                      "Sort Space Type": "Memory",
+                                                      "Shared Hit Blocks": 2364,
+                                                      "Shared Read Blocks": 24132,
+                                                      "Shared Dirtied Blocks": 0,
+                                                      "Shared Written Blocks": 0,
+                                                      "Local Hit Blocks": 0,
+                                                      "Local Read Blocks": 0,
+                                                      "Local Dirtied Blocks": 0,
+                                                      "Local Written Blocks": 0,
+                                                      "Temp Read Blocks": 0,
+                                                      "Temp Written Blocks": 0,
+                                                      "Workers": [
+                                                        {
+                                                          "Worker Number": 0,
+                                                          "Actual Startup Time": 88.466,
+                                                          "Actual Total Time": 88.48,
+                                                          "Actual Rows": 289,
+                                                          "Actual Loops": 1,
+                                                          "Sort Method": "quicksort",
+                                                          "Sort Space Used": 36,
+                                                          "Sort Space Type": "Memory",
+                                                          "Shared Hit Blocks": 665,
+                                                          "Shared Read Blocks": 6544,
+                                                          "Shared Dirtied Blocks": 0,
+                                                          "Shared Written Blocks": 0,
+                                                          "Local Hit Blocks": 0,
+                                                          "Local Read Blocks": 0,
+                                                          "Local Dirtied Blocks": 0,
+                                                          "Local Written Blocks": 0,
+                                                          "Temp Read Blocks": 0,
+                                                          "Temp Written Blocks": 0
+                                                        },
+                                                        {
+                                                          "Worker Number": 1,
+                                                          "Actual Startup Time": 90.391,
+                                                          "Actual Total Time": 90.403,
+                                                          "Actual Rows": 295,
+                                                          "Actual Loops": 1,
+                                                          "Sort Method": "quicksort",
+                                                          "Sort Space Used": 36,
+                                                          "Sort Space Type": "Memory",
+                                                          "Shared Hit Blocks": 933,
+                                                          "Shared Read Blocks": 9712,
+                                                          "Shared Dirtied Blocks": 0,
+                                                          "Shared Written Blocks": 0,
+                                                          "Local Hit Blocks": 0,
+                                                          "Local Read Blocks": 0,
+                                                          "Local Dirtied Blocks": 0,
+                                                          "Local Written Blocks": 0,
+                                                          "Temp Read Blocks": 0,
+                                                          "Temp Written Blocks": 0
+                                                        }
+                                                      ],
+                                                      "Plans": [
+                                                        {
+                                                          "Node Type": "Aggregate",
+                                                          "Strategy": "Hashed",
+                                                          "Partial Mode": "Partial",
+                                                          "Parent Relationship": "Outer",
+                                                          "Parallel Aware": false,
+                                                          "Async Capable": false,
+                                                          "Startup Cost": 35564.88,
+                                                          "Total Cost": 35567.7,
+                                                          "Plan Rows": 282,
+                                                          "Plan Width": 24,
+                                                          "Actual Startup Time": 94.27,
+                                                          "Actual Total Time": 94.3,
+                                                          "Actual Rows": 294,
+                                                          "Actual Loops": 3,
+                                                          "Output": [
+                                                            "fact_crimes.location_key",
+                                                            "PARTIAL count(*)",
+                                                            "PARTIAL count(*) FILTER (WHERE fact_crimes.arrest)"
+                                                          ],
+                                                          "Group Key": [
+                                                            "fact_crimes.location_key"
+                                                          ],
+                                                          "Planned Partitions": 0,
+                                                          "HashAgg Batches": 1,
+                                                          "Peak Memory Usage": 61,
+                                                          "Disk Usage": 0,
+                                                          "Shared Hit Blocks": 2348,
+                                                          "Shared Read Blocks": 24132,
+                                                          "Shared Dirtied Blocks": 0,
+                                                          "Shared Written Blocks": 0,
+                                                          "Local Hit Blocks": 0,
+                                                          "Local Read Blocks": 0,
+                                                          "Local Dirtied Blocks": 0,
+                                                          "Local Written Blocks": 0,
+                                                          "Temp Read Blocks": 0,
+                                                          "Temp Written Blocks": 0,
+                                                          "Workers": [
+                                                            {
+                                                              "Worker Number": 0,
+                                                              "Actual Startup Time": 88.361,
+                                                              "Actual Total Time": 88.393,
+                                                              "Actual Rows": 289,
+                                                              "Actual Loops": 1,
+                                                              "HashAgg Batches": 1,
+                                                              "Peak Memory Usage": 61,
+                                                              "Disk Usage": 0,
+                                                              "Shared Hit Blocks": 657,
+                                                              "Shared Read Blocks": 6544,
+                                                              "Shared Dirtied Blocks": 0,
+                                                              "Shared Written Blocks": 0,
+                                                              "Local Hit Blocks": 0,
+                                                              "Local Read Blocks": 0,
+                                                              "Local Dirtied Blocks": 0,
+                                                              "Local Written Blocks": 0,
+                                                              "Temp Read Blocks": 0,
+                                                              "Temp Written Blocks": 0
+                                                            },
+                                                            {
+                                                              "Worker Number": 1,
+                                                              "Actual Startup Time": 90.306,
+                                                              "Actual Total Time": 90.329,
+                                                              "Actual Rows": 295,
+                                                              "Actual Loops": 1,
+                                                              "HashAgg Batches": 1,
+                                                              "Peak Memory Usage": 61,
+                                                              "Disk Usage": 0,
+                                                              "Shared Hit Blocks": 925,
+                                                              "Shared Read Blocks": 9712,
+                                                              "Shared Dirtied Blocks": 0,
+                                                              "Shared Written Blocks": 0,
+                                                              "Local Hit Blocks": 0,
+                                                              "Local Read Blocks": 0,
+                                                              "Local Dirtied Blocks": 0,
+                                                              "Local Written Blocks": 0,
+                                                              "Temp Read Blocks": 0,
+                                                              "Temp Written Blocks": 0
+                                                            }
+                                                          ],
+                                                          "Plans": [
+                                                            {
+                                                              "Node Type": "Seq Scan",
+                                                              "Parent Relationship": "Outer",
+                                                              "Parallel Aware": true,
+                                                              "Async Capable": false,
+                                                              "Relation Name": "fact_crimes",
+                                                              "Schema": "gold",
+                                                              "Alias": "fact_crimes",
+                                                              "Startup Cost": 0.0,
+                                                              "Total Cost": 31671.36,
+                                                              "Plan Rows": 519136,
+                                                              "Plan Width": 9,
+                                                              "Actual Startup Time": 0.022,
+                                                              "Actual Total Time": 36.094,
+                                                              "Actual Rows": 415309,
+                                                              "Actual Loops": 3,
+                                                              "Output": [
+                                                                "fact_crimes.crime_id",
+                                                                "fact_crimes.date_key",
+                                                                "fact_crimes.crime_type_key",
+                                                                "fact_crimes.location_key",
+                                                                "fact_crimes.occurred_at",
+                                                                "fact_crimes.case_number",
+                                                                "fact_crimes.arrest",
+                                                                "fact_crimes.domestic",
+                                                                "fact_crimes.x_coordinate",
+                                                                "fact_crimes.y_coordinate",
+                                                                "fact_crimes.latitude",
+                                                                "fact_crimes.longitude",
+                                                                "fact_crimes.source_updated_at",
+                                                                "fact_crimes.bronze_id",
+                                                                "fact_crimes.silver_run_id",
+                                                                "fact_crimes.run_id",
+                                                                "fact_crimes.loaded_at"
+                                                              ],
+                                                              "Shared Hit Blocks": 2348,
+                                                              "Shared Read Blocks": 24132,
+                                                              "Shared Dirtied Blocks": 0,
+                                                              "Shared Written Blocks": 0,
+                                                              "Local Hit Blocks": 0,
+                                                              "Local Read Blocks": 0,
+                                                              "Local Dirtied Blocks": 0,
+                                                              "Local Written Blocks": 0,
+                                                              "Temp Read Blocks": 0,
+                                                              "Temp Written Blocks": 0,
+                                                              "Workers": [
+                                                                {
+                                                                  "Worker Number": 0,
+                                                                  "Actual Startup Time": 0.032,
+                                                                  "Actual Total Time": 33.251,
+                                                                  "Actual Rows": 338783,
+                                                                  "Actual Loops": 1,
+                                                                  "Shared Hit Blocks": 657,
+                                                                  "Shared Read Blocks": 6544,
+                                                                  "Shared Dirtied Blocks": 0,
+                                                                  "Shared Written Blocks": 0,
+                                                                  "Local Hit Blocks": 0,
+                                                                  "Local Read Blocks": 0,
+                                                                  "Local Dirtied Blocks": 0,
+                                                                  "Local Written Blocks": 0,
+                                                                  "Temp Read Blocks": 0,
+                                                                  "Temp Written Blocks": 0
+                                                                },
+                                                                {
+                                                                  "Worker Number": 1,
+                                                                  "Actual Startup Time": 0.022,
+                                                                  "Actual Total Time": 36.3,
+                                                                  "Actual Rows": 500564,
+                                                                  "Actual Loops": 1,
+                                                                  "Shared Hit Blocks": 925,
+                                                                  "Shared Read Blocks": 9712,
+                                                                  "Shared Dirtied Blocks": 0,
+                                                                  "Shared Written Blocks": 0,
+                                                                  "Local Hit Blocks": 0,
+                                                                  "Local Read Blocks": 0,
+                                                                  "Local Dirtied Blocks": 0,
+                                                                  "Local Written Blocks": 0,
+                                                                  "Temp Read Blocks": 0,
+                                                                  "Temp Written Blocks": 0
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.205,
+        "Triggers": [],
+        "Execution Time": 107.875
+      },
+      "nodes": [
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2369,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "WindowAgg",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2369,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2369,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Subquery Scan",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2369,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 23,
+          "loops": 1,
+          "shared_hit_blocks": 2369,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 300,
+          "loops": 1,
+          "shared_hit_blocks": 2369,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Hash Join",
+          "relation": null,
+          "actual_rows": 300,
+          "loops": 1,
+          "shared_hit_blocks": 2369,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "dim_location",
+          "actual_rows": 300,
+          "loops": 1,
+          "shared_hit_blocks": 5,
+          "shared_read_blocks": 0
+        },
+        {
+          "node": "Hash",
+          "relation": null,
+          "actual_rows": 300,
+          "loops": 1,
+          "shared_hit_blocks": 2364,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Subquery Scan",
+          "relation": null,
+          "actual_rows": 300,
+          "loops": 1,
+          "shared_hit_blocks": 2364,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 300,
+          "loops": 1,
+          "shared_hit_blocks": 2364,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Gather Merge",
+          "relation": null,
+          "actual_rows": 882,
+          "loops": 1,
+          "shared_hit_blocks": 2364,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Sort",
+          "relation": null,
+          "actual_rows": 294,
+          "loops": 3,
+          "shared_hit_blocks": 2364,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Aggregate",
+          "relation": null,
+          "actual_rows": 294,
+          "loops": 3,
+          "shared_hit_blocks": 2348,
+          "shared_read_blocks": 24132
+        },
+        {
+          "node": "Seq Scan",
+          "relation": "fact_crimes",
+          "actual_rows": 415309,
+          "loops": 3,
+          "shared_hit_blocks": 2348,
+          "shared_read_blocks": 24132
+        }
+      ]
+    }
+  },
+  "result_check": {
+    "before_rows": 23,
+    "after_rows": 23,
+    "identical": true,
+    "sha256_before": "abf9ad8bacf9091ff7e33def614f763f59b15d51ee3015390138245c3fc308f1",
+    "sha256_after": "abf9ad8bacf9091ff7e33def614f763f59b15d51ee3015390138245c3fc308f1"
+  }
+}
