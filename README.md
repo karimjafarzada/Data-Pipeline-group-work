@@ -39,6 +39,14 @@ The default quality threshold is 5%. Review `ops.quarantine` and `ops.quality_ga
 docker compose run --rm pipeline python -m pipeline release --run-id YOUR_RUN_UUID --released-by YOUR_NAME --action release --note "Explain what was investigated"
 ```
 
+## Data model and safe reruns
+
+- **Bronze** stores the original API JSON and keeps changed versions. A unique key on endpoint, source ID, and payload hash prevents duplicate versions. Each page and its checkpoint commit in the same transaction so an interrupted load can resume safely.
+- **Silver** promotes validated rows from runs that passed the quality gate or were released after review. It keeps one row per crime and compares the source timestamp and Bronze row ID before applying a newer version.
+- **Gold** keeps one fact per crime and joins it to date, crime-type, and location dimensions. Location uses SCD Type 2 to preserve observed attribute changes. Gold uses the same version comparison as Silver and can relink an unchanged fact when its applicable location version changes. See [the Gold model](docs/gold.md) and [example analytics](sql/gold_analytics.sql).
+
+With unchanged source data, repeating a load leaves published rows unchanged. The run history still records each attempt.
+
 ## Daily schedule
 
 After the initial backfill, start the scheduler. It starts an incremental run immediately on each start or restart, then repeats every 24 hours while the container is running. The interval is measured from startup, so it can shift with restarts.
@@ -81,3 +89,6 @@ For integration tests, start the Compose database and export `POSTGRES_HOST=127.
 ## Reviews and CI
 
 Use a feature branch for each change and get a teammate's approval before merging a PR into `main`. Keep commits small and use Conventional Commits. The workflow checks Docker startup, Ruff lint, migrations, and pytest with PostgreSQL. Install the development extras and run `pre-commit install` to enable the local lint hook.
+
+
+Examples of our Git workflow include the [CLI review](https://github.com/karimjafarzada/Data-Pipeline-group-work/pull/10), where review feedback led to a PostgreSQL backfill test using the real Silver and Gold loaders, and the [schema detection review](https://github.com/karimjafarzada/Data-Pipeline-group-work/pull/18), where we merged `main` into the feature branch, resolved an import conflict, and tested the schema change with the [recovery branch](https://github.com/karimjafarzada/Data-Pipeline-group-work/pull/14).

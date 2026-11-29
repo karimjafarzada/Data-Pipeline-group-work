@@ -343,6 +343,14 @@ CLI entrypoint (scheduled by Student 3):
 `python -m pipeline run --mode incremental`
 `python -m pipeline run --mode backfill --start YYYY-MM-DD --end YYYY-MM-DD`
 
+The CLI evaluates the quality gate after validation and before publication. A failed gate records the
+valid and quarantined counts in run history and returns exit code 2. An `ApiSchemaChangeError` records
+the error on the failed run and returns exit code 1.
+
+To release a held run, use
+`python -m pipeline release --run-id UUID --released-by NAME --action release --note NOTE`.
+For revalidation, pass `--action recheck`.
+
 ### Environment variables
 `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
 `API_BASE_URL`, `SOCRATA_APP_TOKEN` (sent as the `X-App-Token` header), `QUALITY_MAX_FAILURE_RATE`,
@@ -351,11 +359,3 @@ requests, which are slow on the API's side; backfill requests use 30 seconds).
 `POSTGRES_HOST` / `POSTGRES_PORT` are where the pipeline connects: `db` / `5432` inside Docker,
 `127.0.0.1` / the published port from the host.
 Real values live in `.env` (gitignored); `.env.example` lists the names with dummy values.
-
-## Open items (owner: Student 3)
-- The CLI must call `run_quality_gate(run_id, ingest_stats, validation_stats)` between `validate()` and
-  `build_silver()` (see "run_id"), and on `QualityGateError` call `finish_run(..., 'failed', ...)` with
-  `rows_valid = ValidationStats.valid` and `rows_quarantined = GateResult.failed`.
-- Whether to add a CLI command for `release_run()` is still to be agreed.
-- `ingest()` raises `ApiSchemaChangeError` when the API removed or retyped a column silver uses;
-  the CLI should then call `finish_run(..., 'failed', ...)` with the error message.
