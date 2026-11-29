@@ -71,8 +71,7 @@ Migration order: `ops` first, because bronze references `ops.pipeline_runs` (see
   the command again applies only new files. An advisory lock stops two runners at once.
 - Never edit a migration that has been applied anywhere; add a new file instead.
   Don't put `BEGIN` / `COMMIT` in migration files.
-- Tests apply every migration to a fresh throwaway database. Until Student 3's `pipeline_runs`
-  migration exists, they first load the test-only copy in `tests/sql/ops_pipeline_runs_stub.sql`.
+- Tests apply every migration, including `ops.pipeline_runs`, to a fresh throwaway database.
 
 ### run_id
 - A UUID created once at the start of every run by `start_run()` (owner: Student 3).
@@ -311,9 +310,20 @@ Code: `pipeline/quality/gate.py` and `pipeline/quality/release.py`.
 - Every difference is written to `ops.api_schema_changes`.
 - A **new column** is logged and the run continues; bronze keeps it in `payload`.
 - A **removed or retyped column** that silver uses raises `ApiSchemaChangeError`, and the run fails
-  before anything is fetched.
+  before anything is fetched. "Used by silver" means the `CrimeRecord` source columns (each field's
+  alias, e.g. `date`, or its name): every expected column except `location`. A removed or retyped
+  column silver doesn't use is recorded and the run continues.
+- The changes are committed **before** `ApiSchemaChangeError` is raised, so a failed run shows why.
 - While paging, a record key not in the expected schema is recorded as `column_added`
-  (once per run). Missing keys are ignored, because the API omits nulls.
+  (once per run), in the same transaction as its page, with `actual_type` = its JSON type
+  prefixed with `json:` (e.g. `json:string`). Missing keys are ignored, because the API omits nulls.
+- Code: `pipeline/ingestion/schema_check.py` (`check_api_schema`, `compare_schema`,
+  `record_unexpected_keys`) and `pipeline/ingestion/expected_schema.py` (copied from the live
+  metadata on 2026-11-26: 22 columns). `SocrataClient.fetch_columns()` reads the metadata with the
+  same retries as pages.
+- A client passed to `ingest(..., client=...)` (e.g. a fake in a test or demo) must implement
+  `fetch_columns()` as well as `iter_pages()` / `iter_changed_pages()`. A fake can return
+  `expected_columns()` from `pipeline/ingestion/expected_schema.py`, which means "no API change".
 
 ### Python interfaces
 | Function | Module | Owner |
@@ -322,16 +332,24 @@ Code: `pipeline/quality/gate.py` and `pipeline/quality/release.py`.
 | `start_run(mode, start=None, end=None) -> UUID` | `pipeline/runs.py` | Student 3 |
 | `finish_run(run_id, status, counts, error=None)` | `pipeline/runs.py` | Student 3 |
 | `ingest(run_id, mode, start=None, end=None) -> IngestStats` | `pipeline/ingestion/` | Student 1 |
-| `check_api_schema(run_id) -> list[SchemaChange]` (raises `ApiSchemaChangeError`) | `pipeline/ingestion/` | Student 1 |
+| `check_api_schema(run_id) -> list[SchemaChange]` (raises `ApiSchemaChangeError`) | `pipeline/ingestion/schema_check.py` | Student 1 |
 | `validate(run_id) -> ValidationStats` | `pipeline/quality/` | Student 1 |
 | `run_quality_gate(run_id, ingest_stats, validation_stats) -> GateResult` (raises `QualityGateError`) | `pipeline/quality/gate.py` | Student 1 |
 | `release_run(run_id, action, *, released_by, note) -> int` (raises `ReleaseError`) | `pipeline/quality/release.py` | Student 1 |
 | `build_silver(run_id) -> SilverStats` (raises `SilverBuildError`) | `pipeline/silver/build.py` | Student 1 |
-| `load_gold(run_id)` | `pipeline/gold/` | Student 2 |
+| `load_gold(run_id)` | `pipeline/gold/load.py` | Student 2 |
 
 CLI entrypoint (scheduled by Student 3):
 `python -m pipeline run --mode incremental`
 `python -m pipeline run --mode backfill --start YYYY-MM-DD --end YYYY-MM-DD`
+
+The CLI evaluates the quality gate after validation and before publication. A failed gate records the
+valid and quarantined counts in run history and returns exit code 2. An `ApiSchemaChangeError` records
+the error on the failed run and returns exit code 1.
+
+To release a held run, use
+`python -m pipeline release --run-id UUID --released-by NAME --action release --note NOTE`.
+For revalidation, pass `--action recheck`.
 
 ### Environment variables
 `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
@@ -341,14 +359,3 @@ requests, which are slow on the API's side; backfill requests use 30 seconds).
 `POSTGRES_HOST` / `POSTGRES_PORT` are where the pipeline connects: `db` / `5432` inside Docker,
 `127.0.0.1` / the published port from the host.
 Real values live in `.env` (gitignored); `.env.example` lists the names with dummy values.
-
-## Open items (owner: Student 3)
-- `compose.yaml` on `feat/docker-postgres` uses `POSTGRES_PORT` for the published host port (5433).
-  That clashes with the meaning above; rename the published one (e.g. `POSTGRES_HOST_PORT`).
-- Add `POSTGRES_HOST`, `API_BASE_URL`, `SOCRATA_APP_TOKEN`, `QUALITY_MAX_FAILURE_RATE` and
-  `API_INCREMENTAL_TIMEOUT_SECONDS` to `.env.example`.
-- README does not list team members yet.
-- The CLI must call `run_quality_gate(run_id, ingest_stats, validation_stats)` between `validate()` and
-  `build_silver()` (see "run_id"), and on `QualityGateError` call `finish_run(..., 'failed', ...)` with
-  `rows_valid = ValidationStats.valid` and `rows_quarantined = GateResult.failed`.
-- Whether to add a CLI command for `release_run()` is still to be agreed.
